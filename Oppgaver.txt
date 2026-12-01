@@ -470,3 +470,63 @@ Klikking krever at jeg husker kombinasjonen og gjør den for hånd, og feilen vi
 Testen lever også videre i repoet og fanger feilen neste gang noen endrer koden.
 
 ----------------------------------------------------------------------------------------------------------------------------
+
+0b: Noter smerten som skal forsvinne:
+
+--Redigering skjer i en grå <textarea> uten farger eller linjenummer, og hvem som helst kan åpne /editor uten å ha oppgitt navn.
+
+---------------------------------------------------------------------------------------
+
+2a. Åpne og gjør vurderingssjekken selv først (to minutter, npm-trends og bundlephobia): 
+nedlastingtall for vue-codemirror og Monaco-varianten, siste release, bundle-størrelse. Noter det i appen.md-notatboken din — du trenger dem på torsdagen.
+
+(Litt usikker på denne, men installerte de bundlesene som ble bedt om i oppgaven)
+import { Codemirror } from 'vue-codemirror'
+import { javascript } from '@codemirror/lang-javascript'
+import { json } from '@codemirror/lang-json'
+import { html } from '@codemirror/lang-html'
+import { oneDark } from '@codemirror/theme-one-dark'
+
+Kjørte igjennom bundlephobia, og har tatt vare på de tallene jeg fikk oppgitt etter at jeg lot den sjekke igjennom package.json
+(Trenger en gjennomgang av dette med en forklaring.)
+
+---------------------------------------------------------------------------------------
+
+3b. Prøv den feile måten med vilje: legg en lokal const code = ref(props.modelValue) med :model-value="code"-binding.
+Den virker ved oppstart — men merk deg hva som skjer ved filbytte (det setter seg fast; du ser det fullt i oppgave 5).
+
+--Med const code = ref(props.modelValue) kalles code bare én gang, når komponenten settes opp.
+Når forelderen senere sender en ny modelValue (for eksempel når jeg velger en annen fil i treet), oppdateres ikke den lokale refen.
+Editoren viser derfor gammelt innhold, og ingen feilmelding forklarer hvorfor.
+Løsningen er å binde :model-value="props.modelValue" direkte, så propen er eneste kilde.
+
+---------------------------------------------------------------------------------------
+
+Rute-guard-en ble to tester istedenfor «klikk, sjekk, klikk». Hva er fordelen og ulempen ved å teste navigasjon?
+
+--Fordelen er at testen reproduserer navigasjonen på millisekunder og dekker begge grenene (innlogget og ikke) uten at jeg klikker i nettleseren.
+Den fanger også regresjoner hvis noen endrer guarden senere.
+Ulempen er at den tester ruter, store og lazy imports i ett, så den er tregere og mer skjør enn en ren enhetstest.
+Routeren er også en singleton, så tilstand kan lekke mellom tester hvis jeg ikke nullstiller.
+Den sier heller ikke noe om hvordan siden ser ut for brukeren.
+
+---------------------------------------------------------------------------------------
+
+CodeMirror er fremmed kode. Hvorfor er det greit at vi ikke skriver tester for CodeMirror-komponenten — men jeg holder testene for de rene komponentene,
+og CodeMirror verifiseres i nettleseren?
+
+--CodeMirror er andres kode, og biblioteket har sine egne tester.
+Vi tester det vi eier: kontrakten mellom våre komponenter (props inn, events ut) og logikken rundt.
+CodeMirror bruker dessuten layout-API-er som jsdom ofte ikke støtter fullt ut, så en test der ville mest testet miljøet.
+Hva biblioteket tegner (farger og linjenummer) verifiserer jeg derfor i nettleseren.
+
+---------------------------------------------------------------------------------------
+
+FileTree-testene klikker på rader i nested nivåer. Hvorfor er det viktig at hendelsen lander oppe i containeren, ikke i bladet?
+
+--Bladet kjenner bare seg selv og vet ikke hva et valgt filnavn skal føre til.
+Containeren, og til slutt EditorView, eier selectedFile, så beslutningen må tas der.
+Når hvert nivå bare sender hendelsen videre opp, slipper FileTree å kjenne til editoren, og treet kan gjenbrukes med en annen forelder.
+Dette er "høyt nok"-eierskap: ett sted har ansvaret for tilstanden, og alle under sier fra.
+
+----------------------------------------------------------------------------------------------------------------------------
