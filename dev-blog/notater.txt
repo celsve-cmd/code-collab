@@ -1,0 +1,56 @@
+Notater: Dev Blog (uke 4, mandag)
+
+Stoppunkt
+Hvorfor er en tom HTML-side mindre problematisk for Code Collab enn for en offentlig blogg?
+Er Nuxt alltid bedre?
+
+--Code Collab er et internt verktøy bak et navn. Ingen trenger å finne det i Google eller dele lenker med forhåndsvisning. 
+En offentlig blogg lever av å bli funnet og delt, så der gir tom HTML dårligere indeksering og forhåndsvisning. 
+Nuxt er ikke alltid bedre: det legger til en server og mer konfigurasjon, så for interne verktøy er en SPA et godt og enklere valg.
+
+
+Oppgave 4 - Eksperimenter
+- contact.vue ga URL-en /contact. Filnavnet er URL-en.
+- Omdøpt til kontakt.vue - siden flyttet til /kontakt, og /contact ga 404.
+- Slettet about.vue - /about ga 404.
+- projects/index.vue ga /projects, og projects/[id].vue ga /projects/:id. 
+Hakeparentesene lager en dynamisk parameter som man leser med useRoute().params.id.
+
+
+Hva gjør Nuxt automatisk, og hva lager jeg selv?
+--Nuxt genererer ruteren fra filene i app/pages/, registrerer NuxtLink og NuxtPage globalt og auto-importerer Vue-funksjoner, komponenter og composables. 
+Jeg lager sidene, komponentene, layouten og app.vue. 
+Jeg skriver ingen router/index.ts, ingen createRouter og ingen app.use(router).
+
+
+Hvordan opplevde jeg det? 
+--Det gikk raskere enn i Vue, siden en ny side bare er en ny fil.
+Jeg savnet litt oversikten over alle rutene på ett sted.
+
+
+Oppgave 5 - Sammenligning med Code Collab
+I sidekilden har Code Collab en tom `<div id="app">`, mens Dev Blog har innholdet i HTML-en.
+
+
+
+Hva savner jeg i Nuxt, og hva gjør det enklere?
+Jeg savner en rutetabell og guarden jeg testet i Code Collab. 
+Nuxt gjør det enklere ved at oppsettet er ferdig, importene er automatiske og innholdet kommer ferdig rendret i HTML-en.
+
+
+Avslutning
+1. Hva gjør ruting uten rute-array enklere enn i uke 2?
+--En ny side er en ny fil, så jeg slipper å importere komponenten, skrive en rute-oppføring og huske å registrere den.
+Det er færre steder å gjøre feil, og filstrukturen viser hvilke sider som finnes.
+
+
+2. Hvor er rask visning av innhold viktig, og hvor er den mindre viktig?
+--Viktig i offentlige sider som blogger, nettbutikker, nyhetssider og porteføljer, der første visning avgjør om besøkende blir,
+søkemotorer skal finne innholdet og delte lenker skal få en god forhåndsvisning.
+Mindre viktig i interne verktøy bak innlogging, som Code Collab.
+
+
+3. Fordeler og ulemper med auto-imports?
+--Fordeler: mindre standardkode, raskere oppstart av nye filer, og jeg kan flytte komponenter uten å oppdatere importstier.
+--Ulemper: avhengighetene blir implisitte. Når jeg leser en fil, ser jeg ikke hvor useFetch eller AppNav kommer fra, 
+noe som gjør det vanskeligere å følge koden.
