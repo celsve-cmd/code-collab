@@ -5,6 +5,7 @@ const route = useRoute()
 <template>
   <nav>
     <NuxtLink to="/" :class="{ aktiv: route.path === '/' }">Hjem</NuxtLink>
+    <NuxtLink to="/blog" :class="{ aktiv: route.path.startsWith('/blog') }">Blogg</NuxtLink>
     <NuxtLink to="/about" :class="{ aktiv: route.path === '/about' }">Om</NuxtLink>
   </nav>
 </template>
@@ -15,5 +16,8 @@ nav {
   gap: 1rem;
   padding: 1rem;
 }
-.aktiv { font-weight: bold; }
+
+.aktiv {
+  font-weight: bold;
+}
 </style>
