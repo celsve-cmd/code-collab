@@ -54,3 +54,121 @@ Mindre viktig i interne verktøy bak innlogging, som Code Collab.
 --Fordeler: mindre standardkode, raskere oppstart av nye filer, og jeg kan flytte komponenter uten å oppdatere importstier.
 --Ulemper: avhengighetene blir implisitte. Når jeg leser en fil, ser jeg ikke hvor useFetch eller AppNav kommer fra, 
 noe som gjør det vanskeligere å følge koden.
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+
+Stoppunkt:
+
+Hvorfor er innhold i HTML-en en fordel for en blogg, men nesten uten betydning for Code Collab?
+--En blogg skal bli funnet og delt, og søkemotorer og forhåndsvisninger leser HTML-en uten å kjøre JavaScript. 
+Code Collab er et internt verktøy bak et navn, så ingen trenger å finne det via søk.
+
+Hvilken av de tre mismatch-årsakene har man minst kontroll over, og hvorfor har Nuxt en egen komponent for den?
+--Tid og tidssone. Serveren kan stå i en annen tidssone enn leseren, og klokka går mellom de to kjøringene, 
+så jeg kan ikke styre hva verdiene blir. Derfor finnes <NuxtTime> som gir lik HTML på begge sider og formaterer på nytt i
+nettleseren etter hvilket språk og tidssone brukeren har.
+
+
+Hva står i <div id="app"> i Code Collab, og hva står på tilsvarende plass i Dev Blog?
+--I Code-Collab er den tom, og innholdet bygges først når JavaScript har kjørt.
+I Dev Blog står innholdet allerede i HTML-en: overskriften, listen og lenkene.
+
+Hvilken kan en søkemotor indeksere uten JavaScript?
+--Dev Blog.
+
+
+Hvorfor ble tidspunktene ulike?
+--Serveren rendret siden på ett tidspunkt, og nettleseren kjørte koden på nytt litt senere.
+
+Hva skjer i produksjon?
+--Advarselen vises ikke, men Vue må fortsatt forkaste serverens HTML og lage nye noder.
+Siden ser riktig ut, men første rendering krever mer enn nødvendig.
+
+
+Klokke i toppteksten: 
+--<ClientOnly> eller onMounted med v-if, siden verdien tikker og gir bare mening i nettleseren.
+
+«Skrevet 3. desember» på et innlegg:
+--<NuxtTime>, siden datoen blir stående i HTML-en for søkemotorer og er lik på server og klient.
+
+Knapp som lagrer i localStorage: 
+--Ingen av dem. Lagringen hører hjemme i klikk-handleren, eller bak import.meta.client, siden localStorage ikke finnes på serveren.
+
+
+Hvor mange forespørsler henter blogginnholdet?
+--Nettleseren henter ikke innholdet selv ved første lasting.
+Serveren hentet det og la resultatet i payloaden.
+
+Hva om payloaden ikke fantes?
+--Nettleseren måtte gjøre sin egen spørring etter hydration, altså minst én ekstra forespørsel for data serveren allerede hadde.
+
+Hvorfor samme nøkkel ('blog-list') hver gang?
+--Nøkkelen identifiserer dataene i payloaden.
+Klienten slår opp samme nøkkel for å finne det serveren hentet.
+Endrer den seg, finner den ingenting og henter på nytt.
+
+
+Hvorfor må metadataene skrives på serveren?
+--Søkemotorer og forhåndsvisningsapper som Slack og Facebook leser HTML-en uten å kjøre JavaScript.
+Skrives de først i nettleseren, er de for sent ute.
+
+title mot og:title:
+--title er for søkemotorer og fanen i nettleseren.
+og:title er for apper som lager forhåndsvisninger.
+De sier som regel det samme, men begge trengs.
+
+Hvorfor er og:type article på innleggene?
+--Et innlegg er en artikkel.
+Oversiktssiden er en vanlig nettside, så den bruker website.
+
+
+Hva forsvant fra HTML-en?
+--Det ferdig rendrede innholdet (overskrift, liste og innleggstekst), metadataene (title og og:-taggene) og payloaden.
+
+Hvorfor er ssr: false riktig for Code Collab?
+--Det er et internt verktøy uten SEO-behov, og det bruker mye nettleseravhengig kode som localStorage.
+Da gir serverrendering mest ekstra arbeid og lite igjen.
+
+
+
+1. Koden kjører to ganger, men bare én spørring mot innholdet?
+--Serveren henter dataene, serialiserer resultatet og sender det med HTML-en som payload.
+Under hydration leser nettleseren dataene derfra i stedet for å spørre på nytt.
+
+2. <ClientOnly> mot <NuxtTime>, og når er den ene feil?
+--<ClientOnly> fjerner innholdet fra serverens HTML og sender bare en fallback.
+<NuxtTime> beholder datoen i HTML-en og formaterer den på nytt i nettleseren.
+<ClientOnly> er feil valg for innhold søkemotorer skal se, som bloggtekst eller datoen på et innlegg.
+
+3. Hva ville du sagt først om SSR til noen som bare kan Vue?
+Koden din kjører to ganger: først på serveren, som lager ferdig HTML, og så i nettleseren, som gjør HTML-en interaktiv.
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+.output/server/ inneholder Nitro-serveren, som startes med node og kan svare på forespørsler, inkludert API-ruter og serverrendering.
+.output/public/ inneholder de statiske filene: CSS, bilder og klientbundelen.
+
+
+
+Hva forsvant sammenlignet med oppgave 2? 
+--.output/server/, altså selve serveren. 
+Dermed finnes heller ikke /api/health lenger.
+
+Tidsstempelet:
+--Det står i HTML-en, men er tidspunktet jeg bygde, ikke dagens.
+En besøkende om en måned ser fortsatt byggetidspunktet.
+
+/api/health på den statiske serveren:
+--404, fordi ingenting kan svare.
+Svaret endepunktet ga under byggingen, står derimot igjen i HTML-en.
+
+
+
+Forskjellen på <body>:
+--blog/index.html har ferdig HTML med innleggene, mens kontakt/index.html er en skallside.
+Innholdet i /kontakt lages først i nettleseren, fordi regelen ssr: false sier at serveren ikke skal rendre den.
+
+_payload.json:
+--Blogg-siden har en (dataene fra useAsyncData skrevet til disk), men /kontakt har ingen, siden det ikke finnes noe serverrendret innhold å overføre.

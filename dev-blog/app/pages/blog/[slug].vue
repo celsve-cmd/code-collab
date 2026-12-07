@@ -14,13 +14,21 @@ const { data: post } = await useAsyncData(key, async () => {
 
     return result
 })
+
+useSeoMeta({
+    title: () => `${post.value?.title} — Dev Blog`,
+    description: () => post.value?.description ?? '',
+    ogTitle: () => post.value?.title,
+    ogDescription: () => post.value?.description,
+    ogType: 'article',
+})
 </script>
 
 <template>
     <article v-if="post">
         <h1>{{ post.title }}</h1>
         <p>{{ post.description }}</p>
-        <time>{{ post.date }}</time>
+        <NuxtTime :datetime="post.date" />
         <ContentRenderer :value="post" />
     </article>
 </template>
