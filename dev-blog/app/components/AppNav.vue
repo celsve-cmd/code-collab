@@ -18,5 +18,8 @@ nav {
   gap: 1rem;
   padding: 1rem;
 }
-.aktiv { font-weight: bold; }
+
+.aktiv {
+  font-weight: bold;
+}
 </style>

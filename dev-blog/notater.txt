@@ -172,3 +172,28 @@ Innholdet i /kontakt lages først i nettleseren, fordi regelen ssr: false sier a
 
 _payload.json:
 --Blogg-siden har en (dataene fra useAsyncData skrevet til disk), men /kontakt har ingen, siden det ikke finnes noe serverrendret innhold å overføre.
+
+
+En statisk side blir med automatisk, fordi Nuxt kjenner alle filene i app/pages/ og vet at ruten finnes.
+En dynamisk rute som /bruker/[id] dekker uendelig mange adresser, og crawleren kan ikke gjette hvilke id-er som finnes i dataene mine.
+Den finner bare det den kan følge via lenker, så jeg må enten lenke til sidene eller liste dem opp i prerender.routes.
+
+
+1. Hvorfor virker /api/health etter build, men ikke etter generate?
+--nuxt build lager en Nitro-server som kan svare på forespørsler, inkludert API-ruter.
+nuxt generate lager bare ferdige filer i public/, så det finnes ingen server som kan svare.
+
+2. Hva betyr «frosset» tidsstempel?
+--Verdien ble hentet én gang under bygging og lagt inn i HTML-filen, så den endrer seg ikke før jeg bygger på nytt.
+Det er et bilde av siden slik den så ut på byggetidspunktet, og serveren som tok bildet finnes ikke lenger.
+
+3. routeRules for en app med innlogget og offentlig del?
+--Offentlige sider med prerender: true (eller swr hvis de endres ofte), og den innloggede delen med ssr: false, siden den er personlig og ikke kan lages på forhånd:
+
+routeRules: {
+  '/': { prerender: true },
+  '/blog/**': { prerender: true },
+  '/app/**': { ssr: false },
+}
+
+Innlogging krever en server, så en slik app må bygges med nuxt build, ikke nuxt generate.
